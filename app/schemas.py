@@ -5,9 +5,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 # ---- users ----------------------------------------------------------------
+# [M5] 닉네임 규칙: 2~30자, 앞뒤 공백 불가
+NICKNAME_PATTERN = r"^\S(.*\S)?$"
+
+
 class UserCreate(BaseModel):
     username: str = Field(..., max_length=50, examples=["kate"])
     email: str = Field(..., max_length=100, examples=["kate@community.test"])
+    nickname: str | None = Field(None, min_length=2, max_length=30, pattern=NICKNAME_PATTERN, examples=["케이트"])  # [M5]
 
 
 class UserResponse(BaseModel):
@@ -16,7 +21,17 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: str
+    nickname: str | None  # [M5]
     created_at: datetime
+
+
+class NicknameUpdate(BaseModel):  # [M5]
+    nickname: str = Field(..., min_length=2, max_length=30, pattern=NICKNAME_PATTERN, examples=["앨리스"])
+
+
+class NicknameCheck(BaseModel):  # [M5]
+    nickname: str
+    available: bool
 
 
 # ---- posts ----------------------------------------------------------------
