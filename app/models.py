@@ -8,7 +8,7 @@ ORM 모델 — 기본 스키마 (alembic/versions/0001_base_schema.py 와 일치
 """
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -39,9 +39,15 @@ class Post(Base):
 
 class Comment(Base):
     __tablename__ = "comments"
+    # [M4] 마이그레이션의 부분 인덱스와 이름/조건을 맞춤 → autogenerate 시 불필요한 diff 방지
+    __table_args__ = (
+        Index("ix_comments_post_id_visible", "post_id", postgresql_where=text("is_deleted = false")),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # [M4] 댓글 숨김(soft delete) — 실제로 지우지 않고 true 로 표시만 한다.
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))

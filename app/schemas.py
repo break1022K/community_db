@@ -50,4 +50,5 @@ class CommentResponse(BaseModel):
     post_id: int
     user_id: int
     content: str
+    is_deleted: bool  # [M4]
     created_at: datetime
