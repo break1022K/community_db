@@ -8,22 +8,19 @@ seed.py — 팀 공용 시드 데이터 스크립트
     → id 도 1부터 동일하게 다시 매겨짐
     → likes / categories 등 나중에 추가될 FK 테이블도 CASCADE 로 함께 비워짐
 
-사용법:
-  pip install sqlalchemy psycopg2-binary
-  set DATABASE_URL=postgresql+psycopg2://postgres:비번@localhost:5432/community_db   (Windows cmd)
-  $env:DATABASE_URL="postgresql+psycopg2://..."                                        (PowerShell)
+사용법 (먼저 python setup_db.py 로 DB/테이블 생성):
+  DB 주소는 .env 의 DATABASE_URL 을 읽는다 (Copy-Item .env.example .env 후 비밀번호 입력)
 
-  python seed.py           # 데이터 초기화 + 시드 입력 + 검증 출력
+  python seed.py          # 데이터 초기화 + 시드 입력 + 검증 출력
   python seed.py --check   # 입력 없이 현재 DB 건수/지문만 출력 (팀원 간 비교용)
 
 팀원 간 확인 방법:
   각자 실행 후 마지막에 출력되는 "건수"와 "FINGERPRINT" 가 모두 같으면 데이터 일치.
 
-가정한 기본 스키마 (마이그레이션 M1~M5 이전):
+기본 스키마 (alembic 0001_base, 마이그레이션 M1~M5 이전):
   users    (id, username UNIQUE, email UNIQUE, created_at)
   posts    (id, user_id FK→users, title, content, created_at)
   comments (id, post_id FK→posts, user_id FK→users, content, created_at)
-  ※ 컬럼명이 다르면 아래 INSERT 문만 맞춰 고치면 된다.
   ※ M2(view_count 기본 0), M4(is_deleted 기본 false) 등 기본값이 있는 컬럼은
     시드에서 건드리지 않으므로 마이그레이션 후에도 그대로 동작한다.
 """
@@ -32,7 +29,10 @@ import os
 import sys
 from datetime import datetime, timedelta
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+
+load_dotenv()  # 프로젝트 루트의 .env 읽기 (환경변수로 직접 지정해도 됨)
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",

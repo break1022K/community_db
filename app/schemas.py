@@ -1,0 +1,53 @@
+"""요청/응답 스키마 — 기능 추가 시 해당 테이블 섹션에 필드를 추가한다."""
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+# ---- users ----------------------------------------------------------------
+class UserCreate(BaseModel):
+    username: str = Field(..., max_length=50, examples=["kate"])
+    email: str = Field(..., max_length=100, examples=["kate@community.test"])
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    email: str
+    created_at: datetime
+
+
+# ---- posts ----------------------------------------------------------------
+class PostCreate(BaseModel):
+    user_id: int = Field(..., examples=[1])
+    title: str = Field(..., min_length=1, max_length=200, examples=["첫 글입니다"])
+    content: str = Field(..., min_length=1, examples=["내용"])
+
+
+class PostResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    title: str
+    content: str
+    created_at: datetime
+
+
+# ---- comments -------------------------------------------------------------
+class CommentCreate(BaseModel):
+    post_id: int = Field(..., examples=[1])
+    user_id: int = Field(..., examples=[2])
+    content: str = Field(..., min_length=1, max_length=1000, examples=["좋은 글 감사합니다!"])
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    post_id: int
+    user_id: int
+    content: str
+    created_at: datetime
