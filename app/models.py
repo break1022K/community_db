@@ -8,7 +8,9 @@ ORM 모델 — 기본 스키마 (alembic/versions/0001_base_schema.py 와 일치
 """
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -43,12 +45,18 @@ class Category(Base):
 
 class Post(Base):
     __tablename__ = "posts"
+    # [M2] 음수 조회수 차단 (마이그레이션의 CHECK 제약과 이름을 맞춤)
+    __table_args__ = (
+        CheckConstraint("view_count >= 0", name="ck_posts_view_count_non_negative"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # [M2] 조회수 — 기본값 0, NOT NULL, 음수 불가
+    view_count: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     # [M3] 카테고리 FK (NULL 허용 → 기존 글/seed 데이터는 '미분류')
     category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"), index=True)
 

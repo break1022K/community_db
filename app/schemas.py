@@ -71,7 +71,13 @@ class PostResponse(BaseModel):
     title: str
     content: str
     category_id: int | None  # [M3]
+    view_count: int = Field(0, ge=0, description="[M2] 조회수 (응답 전용, 요청으로 바꿀 수 없음)")
     created_at: datetime
+
+
+class PostViews(BaseModel):  # [M2]
+    post_id: int
+    view_count: int = Field(..., ge=0)
 
 
 # ---- comments -------------------------------------------------------------

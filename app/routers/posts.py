@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Category, Post, User
-from app.schemas import PostCategoryUpdate, PostCreate, PostResponse
+from app.schemas import PostCategoryUpdate, PostCreate, PostResponse, PostViews
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -22,7 +22,7 @@ def check_category(db: Session, category_id: int | None):
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"카테고리를 찾을 수 없습니다. (id={category_id})")
 
 
-@router.get("", response_model=list[PostResponse], summary="게시글 목록")
+@router.get("", response_model=list[PostResponse], summary="게시글 목록 (조회수 증가 없음)")
 def list_posts(
     user_id: int | None = Query(None, description="특정 사용자의 글만"),
     category_id: int | None = Query(None, description="[M3] 이 카테고리의 글만"),
@@ -51,9 +51,22 @@ def create_post(body: PostCreate, db: Session = Depends(get_db)):
     return post
 
 
-@router.get("/{post_id}", response_model=PostResponse, summary="게시글 단건 조회")
+@router.get("/{post_id}", response_model=PostResponse, summary="게시글 상세 ([M2] 조회수 +1)")
 def read_post(post_id: int, db: Session = Depends(get_db)):
-    return get_post_or_404(db, post_id)
+    post = get_post_or_404(db, post_id)
+    # [M2] UPDATE posts SET view_count = view_count + 1 → 동시 요청에도 숫자가 꼬이지 않음
+    post.view_count = Post.view_count + 1
+    db.commit()
+    db.refresh(post)
+    return post
+
+
+@router.get("/{post_id}/views", response_model=PostViews, summary="[M2] 조회수만 조회 (증가 없음)")
+def read_post_views(post_id: int, db: Session = Depends(get_db)):
+    count = db.scalar(select(Post.view_count).where(Post.id == post_id))
+    if count is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"게시글을 찾을 수 없습니다. (id={post_id})")
+    return PostViews(post_id=post_id, view_count=count)
 
 
 @router.patch("/{post_id}/category", response_model=PostResponse, summary="[M3] 게시글 카테고리 지정/해제")
