@@ -29,6 +29,18 @@ class User(Base):
     posts: Mapped[list["Post"]] = relationship(back_populates="author")
 
 
+class Category(Base):
+    """[M3] 카테고리. 삭제해도 글은 남고 posts.category_id 만 NULL (ON DELETE SET NULL)."""
+
+    __tablename__ = "categories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    posts: Mapped[list["Post"]] = relationship(back_populates="category", passive_deletes=True)
+
+
 class Post(Base):
     __tablename__ = "posts"
 
@@ -37,8 +49,11 @@ class Post(Base):
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # [M3] 카테고리 FK (NULL 허용 → 기존 글/seed 데이터는 '미분류')
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"), index=True)
 
     author: Mapped["User"] = relationship(back_populates="posts")
+    category: Mapped["Category | None"] = relationship(back_populates="posts")
 
 
 class Comment(Base):

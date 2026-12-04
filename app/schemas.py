@@ -34,11 +34,33 @@ class NicknameCheck(BaseModel):  # [M5]
     available: bool
 
 
+# ---- categories [M3] ------------------------------------------------------
+class CategoryCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=50, examples=["공지"])
+
+
+class CategoryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    created_at: datetime
+
+
+class CategoryWithCount(CategoryResponse):
+    post_count: int
+
+
 # ---- posts ----------------------------------------------------------------
 class PostCreate(BaseModel):
     user_id: int = Field(..., examples=[1])
     title: str = Field(..., min_length=1, max_length=200, examples=["첫 글입니다"])
     content: str = Field(..., min_length=1, examples=["내용"])
+    category_id: int | None = Field(None, description="[M3] 카테고리 id (없으면 미분류)")
+
+
+class PostCategoryUpdate(BaseModel):  # [M3]
+    category_id: int | None = Field(..., description="null 이면 카테고리 해제")
 
 
 class PostResponse(BaseModel):
@@ -48,6 +70,7 @@ class PostResponse(BaseModel):
     user_id: int
     title: str
     content: str
+    category_id: int | None  # [M3]
     created_at: datetime
 
 
