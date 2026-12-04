@@ -9,13 +9,14 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.routers import comments, posts, users
+from app.routers import comments, likes, posts, users
 
 app = FastAPI(title="Community API", version="0.1.0")
 
 app.include_router(users.router)
 app.include_router(posts.router)
 app.include_router(comments.router)
+app.include_router(likes.router)  # [M1] 좋아요
 
 
 @app.get("/db-check", tags=["system"], summary="DB 연결 + 현재 마이그레이션 버전 확인")

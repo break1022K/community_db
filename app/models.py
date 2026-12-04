@@ -8,7 +8,7 @@ ORM 모델 — 기본 스키마 (alembic/versions/0001_base_schema.py 와 일치
 """
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -51,3 +51,20 @@ class Comment(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     # [M4] 댓글 숨김(soft delete) — 실제로 지우지 않고 true 로 표시만 한다.
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+
+
+class Like(Base):
+    """[M1] 게시글 좋아요. 같은 사람은 같은 글에 한 번만 누를 수 있다."""
+
+    __tablename__ = "likes"
+    __table_args__ = (
+        # (user_id, post_id) 조합 중복 금지 → 1인 1글 1회. 이름은 마이그레이션과 맞춤.
+        UniqueConstraint("user_id", "post_id", name="uq_likes_user_id_post_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    user: Mapped["User"] = relationship()
