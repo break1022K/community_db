@@ -2,7 +2,8 @@
 
 FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (`community_db`)
 
-> **최종 보고서: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md)** (발표 자료 링크, 리포트 매칭표, 복구 기록)
+> **최종 발표 자료: [Community DB 팀 미션 최종 발표.pdf](Community%20DB%20팀%20미션%20최종%20발표.pdf)** (16장)  
+> **최종 보고서: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md)** (리포트 매칭표, ERD 변경, 마이그레이션 이력, 복구 기록)
 
 > **기본 스키마는 이 저장소 main 의 `0001_base` 하나뿐이다.**
 > 각자 기본 구조(alembic 초기 리비전, database.py 등)를 새로 만들지 말 것.

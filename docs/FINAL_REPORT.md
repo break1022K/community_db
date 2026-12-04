@@ -2,11 +2,11 @@
 
 FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (`community_db`) · 2026-12-04
 
-- **발표 자료 PDF (16장)**: [Community DB 팀 미션 최종 발표.pdf](Community%20DB%20팀%20미션%20최종%20발표.pdf)
+- **발표 자료 PDF (16장)**: [Community DB 팀 미션 최종 발표.pdf](../Community%20DB%20팀%20미션%20최종%20발표.pdf) (저장소 루트)
 - 발표 자료 원본 (Slides): https://claude.ai/artifact/SbFFrpUn5Wvb1eAXTKr9UL
   ERD 변경 전/후 · 마이그레이션 이력 · 복구 기록 · 리포트 매칭표
   (Share › Export 에서 PDF / PowerPoint 로 받을 수 있음)
-- 초안: [Community DB 팀 미션.pdf](../Community%20DB%20팀%20미션.pdf) (복구 기록이 비어 있던 버전)
+- 초안: [Community DB 팀 미션 초안.pdf](Community%20DB%20팀%20미션%20초안.pdf) (복구 기록이 비어 있던 버전)
 
 ## 1. 리포트 매칭표
 
