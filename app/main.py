@@ -1,0 +1,16 @@
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.routers import likes
+
+# 테이블은 Alembic 으로만 만든다:  alembic upgrade head
+app = FastAPI(title="GUGU Community API", version="0.1.0")
+app.include_router(likes.router)  # [M1] 좋아요
+
+
+@app.get("/db-check", tags=["system"], summary="DB 연결 + 현재 마이그레이션 버전 확인")
+def db_check(db: Session = Depends(get_db)):
+    version = db.execute(text("SELECT version_num FROM alembic_version")).scalars().all()
+    return {"connected": True, "alembic_version": version}
