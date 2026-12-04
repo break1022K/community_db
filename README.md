@@ -37,13 +37,23 @@ uvicorn app.main:app --reload    # http://127.0.0.1:8000/docs
 
 ## 3. 기능 추가 마이그레이션 (1인 1개)
 
-| | 기능 | 담당 브랜치 |
-|---|---|---|
-| M1 | 좋아요 — likes 테이블, (user_id, post_id) UNIQUE | |
-| M2 | 조회수 — posts.view_count, 기본 0, CHECK >= 0 | |
-| M3 | 카테고리 — categories 테이블 + posts.category_id FK | |
-| M4 | 댓글 숨김 — comments.is_deleted (soft delete) | leere |
-| M5 | 닉네임 — users.nickname UNIQUE | |
+| | 기능 | 리비전 | 담당 브랜치 |
+|---|---|---|---|
+| M1 | 좋아요 — likes 테이블, (user_id, post_id) UNIQUE | `m1_likes` | feature/m1-likes |
+| M2 | 조회수 — posts.view_count, 기본 0, CHECK >= 0 | `m2_view_count` | view |
+| M3 | 카테고리 — categories 테이블 + posts.category_id FK | `m3_categories` | ewa_M3 |
+| M4 | 댓글 숨김 — comments.is_deleted (soft delete) | `m4_soft_delete` | leere |
+| M5 | 닉네임 — users.nickname UNIQUE | `m5_nickname` | GUGU |
+
+**통합 완료** — 5개 head 를 `merge_m1_m5` 로 합침. 충돌·해결 과정은 [docs/merge_log.md](docs/merge_log.md)
+
+```text
+0001_base ─┬─ m1_likes ───────┐
+           ├─ m2_view_count ──┤
+           ├─ m3_categories ──┼── merge_m1_m5 (head)
+           ├─ m4_soft_delete ─┤
+           └─ m5_nickname ────┘
+```
 
 ### 작업 규칙
 
@@ -73,9 +83,20 @@ alembic history                                   # 이력 확인 (발표 자료
 ## 4. 백업·복구
 
 ```powershell
+python backup_tool.py snapshot                                   # 테이블별 건수/md5 (사고 전 기록)
+python backup_tool.py backup                                     # pg_dump -Fc → backups\
+python backup_tool.py restore backups\<파일>.dump community_db_restore   # 새 DB 에 복원 + 소요시간
+python backup_tool.py compare community_db community_db_restore  # 잃은/되찾은 데이터 id
+```
+
+직접 명령으로 하려면:
+
+```powershell
 pg_dump -U postgres -Fc -f backups\community_db.dump community_db      # 백업
 createdb -U postgres community_db_restore                               # 새 DB
 pg_restore -U postgres -d community_db_restore backups\community_db.dump  # 복원
 ```
+
+보고서 양식: [docs/backup_restore_report.md](docs/backup_restore_report.md)
 
 `backups/`, `*.dump` 는 git 에 올라가지 않는다.
